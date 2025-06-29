@@ -1,0 +1,40 @@
+[[main]]
+none = "none"
+
+[[main]]
+name= "About"
+pageRef= "about"
+weight=30
+
+[[main]]
+name = "Research"
+pageRef= "research"
+weight=30
+
+[[main]]
+name = "Papers"
+url = "https://scholar.google.ca/citations?user=IcDIL6wAAAAJ&hl=en"
+weight=30
+
+[[main]]
+name = "Selected Projects"
+pageRef = "projects"
+weight=10
+
+
+[[main]]
+name = "Blog"
+pageRef = "posts"
+weight=30
+
+
+[[main]]
+pre = "github"
+name = " "
+url = "https://github.com/ngastellu"
+weight=30
+
+
+
+[[footer]]
+none = "none"
