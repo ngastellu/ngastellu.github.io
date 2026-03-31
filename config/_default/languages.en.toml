@@ -2,24 +2,24 @@ disabled = false
 languageCode = "en"
 languageName = "English"
 weight = 1
-title = "Nicolas Gastellu"
+title = "Nico Gastellu"
 
 [params]
   displayName = "EN"
   isoCode = "en"
   rtl = false
   dateFormat = "2 January 2006"
-  logo = "img/g3.png"
-  secondaryLogo = "img/g3.png"
-  description = "My awesome website"
-  copyright = "Copyright © 2025 Nicolas Gastellu"
+  logo = "images/g3.png"
+  secondaryLogo = "images/g3.png"
+  description = "Nico Gastellu's corner of the internet"
+  #copyright = "Copyright © 2025 Nicolas Gastellu"
 
 [params.author]
   name = "Nico Gastellu"
   email = "nicolas.gastellu@gmail.com"
-  image = "img/thumbs_up.jpg"
+  image = "images/thumbs_up.jpg"
   imageQuality = 96
-  headline = "Can you please pass the cocktail sauce?\n You might as well know: Hell is hot as hell boss."
+  headline = "Got milk?"
   bio = "A little bit about you"
   links = [
     { email = "mailto:nicolas.gastellu@gmail.com" },

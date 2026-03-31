@@ -4,29 +4,34 @@ none = "none"
 [[main]]
 name= "About"
 pageRef= "about"
-weight=30
+weight=1
 
 [[main]]
 name = "Research"
 pageRef= "research"
-weight=30
+weight=2
 
 [[main]]
 name = "Papers"
 url = "https://scholar.google.ca/citations?user=IcDIL6wAAAAJ&hl=en"
-weight=30
+weight=3
 
 [[main]]
 name = "Selected Projects"
 pageRef = "projects"
-weight=10
+weight=4
 
 
 [[main]]
 name = "Blog"
 pageRef = "posts"
-weight=30
+weight=5
 
+[[main]]
+name="Yes"
+pre= "mywiki"
+url = "https://www.wikipedia.com"
+weight=29
 
 [[main]]
 pre = "github"

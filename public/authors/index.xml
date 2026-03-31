@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Authors on Nicolas Gastellu</title>
+    <title>Authors on Nico Gastellu</title>
     <link>http://localhost:1313/authors/</link>
-    <description>Recent content in Authors on Nicolas Gastellu</description>
+    <description>Recent content in Authors on Nico Gastellu</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
     <managingEditor>nicolas.gastellu@gmail.com (Nico Gastellu)</managingEditor>
     <webMaster>nicolas.gastellu@gmail.com (Nico Gastellu)</webMaster>
-    <copyright>Copyright © 2025 Nicolas Gastellu</copyright>
+    <copyright>© 2026 Nico Gastellu</copyright>
     <atom:link href="http://localhost:1313/authors/index.xml" rel="self" type="application/rss+xml" />
     
   </channel>

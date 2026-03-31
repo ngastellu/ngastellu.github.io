@@ -1,9 +1,9 @@
 ---
 title: "Selected Projects"
-description: "Over the course of my near-three decades-long stay on our Planet, I have had the priviledge"
+description: "Some cool projects I've worked on."
 cascade: 
-    showDate: false
-    showAuthor: true
+    showDate: True
+    showAuthor: false
 ---
 
 {{< lead >}}
