@@ -1,3 +1,5 @@
+{{ $currentPage := . }}
+
 <div style="padding-left:0;padding-right:0;padding-top:2px;padding-bottom:3px"
     class="main-menu flex items-center justify-between px-4 py-6 sm:px-6 md:justify-start gap-x-3">
     {{ if .Site.Params.Logo }}
@@ -33,9 +35,13 @@
         <nav class="hidden md:flex items-center gap-x-5 md:ml-12 h-12">
 
             {{ if .Site.Menus.main }}
-            {{ range .Site.Menus.main }}
-            {{ partial "header/header-option.html" . }}
-            {{ end }}
+                {{ range .Site.Menus.main }}
+                    {{ if or ($currentPage.IsMenuCurrent .Menu .) ($currentPage.IsMenuCurrent .Menu .) }}
+                        {{ partial "header/header-option-active.html" . }}
+                    {{ else }}
+                        {{ partial "header/header-option.html" . }}
+                    {{ end }}
+                {{ end }}
             {{ end }}
 
             {{ partial "translations.html" . }}
