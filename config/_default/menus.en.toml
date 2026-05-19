@@ -1,37 +1,24 @@
 [[main]]
-none = "none"
-
-[[main]]
 name= "About"
-pageRef= "about"
+pageRef= "/about"
 weight=1
 
 [[main]]
 name = "Research"
-pageRef= "research"
+pageRef= "/research"
 weight=2
 
 [[main]]
-name = "Papers"
-url = "https://scholar.google.ca/citations?user=IcDIL6wAAAAJ&hl=en"
-weight=3
+name = "Projects"
+url = "/projects"
+weight = 3
 
 [[main]]
-name = "Selected Projects"
-pageRef = "projects"
+pre = "wikipedia-logo"
+pageRef = "/wikipedia_article_of_the_month/" 
+name = "WAOTM"
 weight=4
 
-
-[[main]]
-name = "Blog"
-pageRef = "posts"
-weight=5
-
-[[main]]
-name="Yes"
-pre= "mywiki"
-url = "https://www.wikipedia.com"
-weight=29
 
 [[main]]
 pre = "github"

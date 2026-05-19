@@ -36,7 +36,7 @@
 
             {{ if .Site.Menus.main }}
                 {{ range .Site.Menus.main }}
-                    {{ if or ($currentPage.IsMenuCurrent .Menu .) ($currentPage.IsMenuCurrent .Menu .) }}
+                    {{ if or ($currentPage.IsMenuCurrent .Menu .) ($currentPage.HasMenuCurrent .Menu .) }}
                         {{ partial "header/header-option-active.html" . }}
                     {{ else }}
                         {{ partial "header/header-option.html" . }}

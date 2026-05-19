@@ -1,0 +1,25 @@
+<div class="getty-embed">
+  <a id='{{ .Get "id" }}'
+     class='gie-single'
+     href='https://www.gettyimages.com/detail/{{ .Get "item" }}'
+     target='_blank'
+     style='color:#a7a7a7;text-decoration:none;font-weight:normal !important;border:none;display:inline-block;'>
+     Embed from Getty Images
+  </a>
+
+  <script>
+    window.gie = window.gie || function(c){(gie.q = gie.q || []).push(c)};
+    gie(function(){
+      gie.widgets.load({
+        id: '{{ .Get "id" }}',
+        sig: '{{ .Get "sig" }}',
+        w: '{{ .Get "w" | default "594px" }}',
+        h: '{{ .Get "h" | default "395px" }}',
+        items: '{{ .Get "item" }}',
+        caption: true,
+        tld: 'com',
+        is360: false
+      });
+    });
+  </script>
+</div>

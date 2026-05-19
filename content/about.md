@@ -1,13 +1,17 @@
 ---
-title: "Who am I?"
-date: 2025-06-13
-draft: false
+title: ""
+date: 2026-02-13
 summary: "About Me" 
+cascade:
+    showAuthor: true
 ---
 
-Welcome to my website!
+I am Nico. Welcome to my website!
 
-I am a PhD student in the department of chemistry at McGill University. 
-Most of my work is at the intersection of physics, chemistry, and mathematics.
-You can read more about it [here]({{% ref "research" %}}).
+I'm a chemist/physicist/materials scientist from Paris, having grown up in New York, and currently residing in Montréal.
 
+I write code to predict the properties of materials from the way their atoms are put together.
+I'm mainly interested in charge transport, and its relation to the structure and compostion of the material through which it unfolds.
+I'm currently working as a postdoc at McGill and Hydro-Québec, you can read more about my current and past research [here](/research).
+
+On this site, you'll also find my [Wikipedia Article of the Month](/wikipedia_of_the_month/_index.md) collection, and a list of loosely maintained list of [coding projects](/projects/_index.md) (academic or otherwise).
