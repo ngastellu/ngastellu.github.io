@@ -10,7 +10,7 @@ weight=2
 
 [[main]]
 name = "Projects"
-url = "/projects"
+pageRef = "/projects"
 weight = 3
 
 [[main]]
