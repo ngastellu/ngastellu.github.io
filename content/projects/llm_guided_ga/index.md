@@ -57,6 +57,12 @@ We tested three things, roughly one per step of a GA:
 3. **Optimisation.** Finally, we handed the LLM a list of 30 parent molecules together with their scores (Tanimoto similarity to vitamin C) and asked it to propose new molecules it believed would score higher, then fed the new scores back in and repeated.
    The model's suggestions looked like sensible chemical modifications on visual inspection, but we only ran this for a few generations and didn't compare it systematically against a conventional GA.
 
+{{< figure
+  src="llm_ga_recombination.svg"
+  alt="Two parent molecules are fragmented into benzyl, pentyl and carboxyl groups, which are recombined into three child molecules"
+  caption="Schematic of the GA operations: fragmentation and recombination"
+>}}
+
 The notebook also contains a conventional GA built on [Group SELFIES](https://github.com/aspuru-guzik-group/group-selfies) (a robust string representation for molecules), which served as the point of comparison.
 
 ## Scoring structural similarity
@@ -96,7 +102,7 @@ You can find our code on GitHub, in the following repo:
 ## Récoltes et Semailles
 
 Before starting to work on this project, I barely knew what an LLM was; I had vague notions that ChatGPT was powered by a model trained to "predict the next token", which gave it the ability to answer questions and write passable code[^1].
-This hackathon was therefore my first experience working with an LLM in a programmatic manner; using OpenAI's API to quesry GPT-3.5, retrieve its answers, and repeat these operations over many iterations of the GA.
+This hackathon was therefore my first experience working with an LLM in a programmatic manner; using OpenAI's API to query GPT-3.5, retrieve and clean its answers, and repeat these operations over many iterations of the GA.
 It is in fact mostly these aspects of the project that I worked on: [I contributed the code that prepared the prompts, fed them to the LLM, and parsed/cleaned its answers](https://www.wikidata.org/wiki/Q105682187#/media/File:Farmer_meme_with_apostrophe.jpg).
 
 [^1]: In fact, I'm pretty sure my first answer to Ben's pitch to participate in this hackathon on LLMs in Chemistry was: "What's an LLM?"
