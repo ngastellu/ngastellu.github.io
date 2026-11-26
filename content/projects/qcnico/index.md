@@ -15,7 +15,7 @@ A year into a grad school, I realised most of my day-to-day coding tasks were ve
 There are few things I dislike doing more than copying and pasting code, so I started grouping these repetitive tasks into modules, and all of these modules into a module which I named `qcnico` ('qc' is short for **q**uantum **c**hemistry, and I named the package after myself so that the millions of fellow scientists who rely on it every day know who to thank).
 
 As I progressed, I kept adding functions and modules whenever I found myself repeating similar tasks.
-In its current form the package contains the following main modules:
+In its current form, the package contains the following main modules:
 
 - `qchemMAC`: calculates useful quantities from the output of quantum chemical calculations (Green's functions, orbital delocalisation metrics, basis set transformation etc.).
 
@@ -31,5 +31,5 @@ In its current form the package contains the following main modules:
 
 The package also contains a few other modules (some are purely auxiliary, others are stand-alone).
 The code for `qcnico` can be found on [GitHub](https://github.com/ngastellu/qcnico).
-If you run a lot of MD and/or QC calculations, feel free to check it out! Odds are you'll find some useful functions in there.
+If you run a lot of MD and/or QC calculations, feel free to check it out! Odds are, you'll find some useful functions in there.
 Don't hesitate to [reach out](mailto:nicolas.gastellu@gmail.com) if you have any questions.

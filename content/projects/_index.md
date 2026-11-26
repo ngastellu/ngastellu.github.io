@@ -1,11 +1,11 @@
 ---
 title: "Selected Projects"
-description: "Some cool projects I've worked on."
+description: "Miscellaneous, not up-to-date"
 cascade: 
     showDate: True
     showAuthor: false
 ---
 
 {{< lead >}}
-Some cool coding projects I've worked on.
+A list of coding projects I've tinkered with. (Miscellaneous, non-exhaustive, and probably not up-to-date.)
 {{< /lead >}}

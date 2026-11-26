@@ -4,7 +4,7 @@ date: 2025-11-01
 cascade: 
     showDate: true
     showAuthor: false
-    showHero: true
+    showHero: false
 ---
 
 {{< katex >}}
@@ -13,20 +13,20 @@ cascade:
 
 Graphene is a single-atom-thick sheet of carbon atoms arranged in a crystalline (i.e. periodic) honeycomb lattice.
 It is the material with one of the lowest electrical resistances known to us.
-This situation changes radically once we introduce disorder into the bonding network of the graphene sheet; the periodicity of the lattice gets destroyed,  crystalline graphene becomes amorphous, and one of the best conductors becomes electrically insulating.
+This situation changes radically once we introduce disorder into the bonding network of the graphene sheet; the periodicity of the lattice gets destroyed, crystalline graphene becomes amorphous, and one of the best conductors becomes electrically insulating.
 
 {{< figure
-  src="graphene0.svg"
-  alt="Crystalline graphene illustration"
-  caption="Honeycomb lattice structure of graphene, with its two sublattices coloured in red and blue."
-  class="ma0 w-100"
+  src="graphene_vs_MAC.png"
+  alt="Crystalline and amorphous graphene"
+  caption="Comparison of **(A)** crystalline and amorphous **(B)** graphene."
 >}}
 
 However, amorphousness lies on a spectrum, and thus, one can design different amorphous graphenes, each with their own degree of disorder ([click here](#dod_img) to jump to an illustration).
 It was [recently reported](https://www.nature.com/articles/s41586-022-05617-w) that one could reliably tune this degree of disorder in amorphous graphene by controlling the temperature of the substrate on which it is grown[^1]: hotter substrate temperatures (\(\sim\)600 K) lead to more disordered carbon sheets, while samples grown at lower temperature (\(\sim\)300 K) where more crystalline.
 
-Now, for the really cool part: the same team that unveiled this disorder-tuning protocol found that increasing the growth temperature by 25°C lead to a **billionfold** jump in the electrical resistance of the amorphous graphene sheets.
+The same team that unveiled this disorder-tuning protocol found that increasing the growth temperature by 25°C lead to a **billionfold** jump in the electrical resistance of the amorphous graphene sheets.
 Such a momentous change in resistance for such a small difference in growth conditions is almost unheard of, and it is exclusively due to a reorganisation of the carbon bonding network.
+I was shocked (no pun intended) by this observation, and I dedicated much of my PhD to understanding it.
 
 {{< big_text_nico >}}
 
@@ -34,7 +34,7 @@ How could subtle changes in the atomic configuration of the carbon atoms in the 
 
 {{< /big_text_nico >}}
 
-This is the central question I aimed to answer with this project: which formed the third research problem of my PhD.
+This is the central question I aimed to answer with this project.
 To tackle it, my colleagues and I had to develop and harmonise the following tools:
 
 1. an amorphous graphene structure generator whose output could be tuned to match the degree of disorder and mesoscopic size physical samples;
@@ -49,31 +49,18 @@ For the rest of this article, I'll give a brief description of each of the metho
 
 # Generating realistic structures of amorphous graphene
 
-Before we can begin to simulate charge transport in amorphous graphene, we have to simulate amorphous graphene itself.
-This is very tricky to do reliably because, unlike crystalline graphene which only has a single structure (the honeycomb lattice showed in the image above), there are plenty of completely different, yet (almost) equally possible structures of amorphous graphene.
-Furthermore, not any random 2D arrangement of carbon atoms will correspond to a physical sample; the chemistry of carbon dictates that it wants to 3 or 4 bonds with its neighbours, and the shape of its atomic orbitals will impose a specific geometry to the way the atoms are postioned relative to their neighbours.
+To efficiently sample the configuration space of amorphous graphenes, we built off of a method we had previously developed: [PixelCNN](https://pubs.acs.org/doi/pdf/10.1021/acs.jpclett.0c02535).
+PixelCNN is a convolutional neural network (CNN) which is shown  many (\(\sim\)10,000) small images of a given disordered system (e.g., amorphous graphene, nanoparticle aggregates), learns the myriad local configurations of atoms present in such a system, and can then generate much larger images of the same material pixel by pixel.
+During the generation process, the value of each pixel output by the model depends only on the neighbouring pixels within a small context window surrounding it.
+This approach works well for disordered system because by definition they do not exhibit long-range correlations; the local atomic configuration of a region of a disordered material contains no information about the way the atoms in a distant[^2] region of the material are arranged.
 
-Methods to sample the configuration space of amorphous materials have existed for decades.
-However they tend to be quite expensive even for modestly sized samples containing a few hundred atoms.
-Such methods can't be used to tackle our problem, since we are interested in studying charge transport in mesoscale samples spanning several tens of nanometers.
-We therefore had to develop our own method of generating large, physically realistic amorphous graphene structures.
+We want to study the disorder-transport relationship in amorphous graphene.
+We therefore also need a way to control the degree of disorder of the structures generated by PixelCNN.
+To do this, my colleague Ata Madanchi had the idea of chossing different values of the CNN's softmax temperature hyperparameter \(\tilde{T}\) during inference to tune the level of disorder exhibited by the generated amorphous graphene samples.
+Higher values \(\tilde{T}\) tend to yield more disordered samples, and vice-versa.
 
-This work was first started by Dr. Michael Kilgour, he developed [PixelCNN](https://pubs.acs.org/doi/pdf/10.1021/acs.jpclett.0c02535), the first version of the methods we used to tackle the problem discussed here.
-The idea is simple: to be amorphous is to be devoid of long-range order.
-Therefore, the position of an atom in an amorphous graphene sample will mostly inform those of its immediate neighbours (and perhaps their immediate neighbours).
-This fact can be exploited to generate very large structures of amoprhous graphene 'atom-by-atom'[^2], where the position of each atom depends only on a small context window of atoms that have just already been generated.
-In practice, this is done by a convolutional neural network (CNN), whose architecture is designed to pick up on short-range structural correlations.
-Designing this CNN's training set was my first project during my PhD (read more about it [here](/projects/kMC_MAC/index.md)).
-
-PixelCNN is a great way to efficiently sample a distribution of structures of an amorphous material.
-However amorphous graphenes with different degrees of disorder display different bond length and angle statistics, and therefore embody different structural distributions.
-We therefore need a way to control which of these distributions we sample with PixelCNN, thus effectively tuning the degree of disorder of the structures it generates.
-One way to do this could be to train multiple PixelCNNs, one for each degree of disorder we are interested in studying.
-This would require creating a new dataset to train each model for each degree of disorder.
-This is possible, but tedious.
-
-Instead, my colleague Ata Madanchi experimented with training a single model on a wide array of structures exhibiting many different degrees of disorder, and varying the model's hyperparameters during generation to sample from different distributions.
-More specifically, he found that changing the model's softmax temperature parameter \(\tilde{T}\) (after training) leads the model to generate structures with different degrees of disorder; lower values of \(\tilde{T}\) yield more crystalline structures, and higher values of \(\tilde{T}\) yield more disordered structures (see image below).
+We base the rest of our investigation on three ensembles of amorphous graphenes corresponding to the following three values of \(\tilde{T}\): 1, 0.6, and 0.5 (see below for a specimen from each ensemble).
+We picked these three values because they yield ensembles of structures who exhibit levels of disorder which are **quantitatively similar** to those experimentally disordered structures.
 <!-- Looking at the structural characteristics (ring statistics, bond angle/length distributions, etc.) of ensembles of structures generated by our model with different values of \(\tilde{T}\), we found that lower values of \(\tilde{T}\) yields more ordered structures, and vice-versa. -->
 
 {{< figure
@@ -83,13 +70,19 @@ More specifically, he found that changing the model's softmax temperature parame
   class="ma0 w-100"
 >}}
 
+The code (and model weights) we use to generate our different amorphous graphene structures can be found at the GitHub repo below:
+
+{{< github repo="ngastellu/sAMC_generation" showThumbnail=false >}}
+
 # Quantifying the disorder in amorphous graphene
+
+What do we mean by "quantitatively similar" levels of disorder?
 
 One of the easiest ways to quantify the of disorder in an amorphous graphene structure is to examine its bond length and bond angle distributions; the broader the distributions, the greater the disorder.
 Ring statistics also give immediate insight on the amorphousness of a carbon sheet: the more non-hexagonal rings it contains, the greater its degree of disorder.
 
 Moving to slightly more sophisticated ways of measuring disorder, one can look at the [pair correlation function](https://en.wikipedia.org/wiki/Radial_distribution_function) of a structure -- usually denoted \(g(r)\) -- which basically corresponds to the probability of finding a pair of carbon atoms at a distance \(r\) away from each other.
-In all materials, \(g(r)\rightarrow 1\) as \(r\rightarrow\infty\), and \(g(r)\) almost always converges by oscillating about 1; sometimes above, sometimes under.
+In all non-crystalline materials, \(g(r)\rightarrow 1\) as \(r\rightarrow\infty\), and \(g(r)\) almost always converges by oscillating about 1.
 The more structure (i.e. "large wiggles around \(y=1\)") can be seen in the graph of \(g(r)\), the more the material it describes is ordered[^3], whereas disordered systems will exhibit more uniform \(g(r)\) curves, signifying a much more diverse set of local atomic environments.
 To distill the information carried by the "wiggliness" of \(g(r)\) into a single number that can then be used to unambiguously compare different amorphous graphenes, we compute the following order parameter:
 
@@ -98,13 +91,221 @@ A(r_1, r_2) = \int_{r_1}^{r_2} \left|g(r) - 1\right|\,\text{d}r,
 $$
 
 which simply measures the area between the curve of \(g(r)\) and the \(y=1\) line around which it oscillates, over the range \([r_1;\,r_2]\).
-In practice, we set \(r_1 = 4\,\text{\AA}\) and \(r_2 = 12\,\text{\AA}\) to focus on **medium-range order**, and we normalise \(A\) by its corresponding value for crystalline graphene, \(A_{\text{graphene}}\).
+In practice, we set \(r_1 = 4\,\text{\AA}\) and \(r_2 = 12\,\text{\AA}\) to focus on *medium-range order*, and we normalise \(A\) by its corresponding value for crystalline graphene, \(A_{\text{graphene}}\).
 The resulting order parameter \(\eta_{\text{MRO}} = A/A_{\text{graphene}}\) can then be used to directly compare two structures (or ensembles of structures).
+
+Finally a third marker of the disorder in amorphous graphene is the number of crystalline regions it contains per unit area: \(\rho_{\text{sites}}\).
+In this context, we define a crystalline region as a set of connected ordered hexagons; this corresponds to the bright green regions of the samples displayed in the illustration above.
+Representing each amorphous graphene as a set a graph \(G(V,E)\) of ordered hexagons whose vertices \(V\) are the hexagons themselves and edges \(E\) are drawn between any pair of ordered hexagons sharing one or more carbon, the number of crystalline regions \(N_c\) therefore corresponds to the number of connected components in \(G\).
+One can determine \(N_c\) relatively easily using a breadth-first traversal of \(G\), we then have: \(\rho_{\text{sites}} = N_c/\Omega\), with \(\Omega\) denoting the surface area (in \(\text{\AA}^2\)) of the sample at hand.
+
+As mentioned above, we generate three ensembles of structures using different values of PixelCNN's softmax temperature hyperparameter \(\tilde{T}\).
+We picked \(\tilde{T}\) such that each simulated ensemble exhibits an equivalent degree of disorder to an experimentally synthesized (i.e. "real") ensemble of amorphous graphene.
+We use the experimental ensembles' ring distributions and values of \((\eta_{\text{MRO}},\,\rho_{\text{sites}})\) reported in the [paper](https://www.nature.com/articles/s41586-022-05617-w) mentioned earlier as our basis for objective comparison between our simulated structures and their experimental analogs.
+
+This quantitative comparison is illustrated below. 
+The disorder metrics for all three pairs of ensembles display solid mutual agreement.
+The three experimental ensembles are dubbed AMC-500, AMC-400, and AMC-300; AMC standing for amorphous monolayer carbon (another name for amorphous graphene), and the numbers corresponding to the temperature of the copper substrate on which they were grown (e.g. AMC-500 was grown at 500\(\degree\)C).
+In this light we name our three simulated ensembles sAMC-500, sAMC-400, and sAMC-300 (the small "s" standing for "simulated"), corresponding to \(\tilde{T} = 1, 0.6,\) and \(1\), respectively.
+Ensembles sAMC/AMC-500 are the most disordered ensembles, while sAMC-300/AMC-300 are the most crystalline; sAMC/AMC-400 is somewhere in the middle.
+
+# Describing the electronic structure of mesoscale amorphous graphene samples
+
+The electronic structure of a system gives us the energies and positions (in a probabilistic way, of course) if its electrons.
+Predicting a material's electronic density therefore requires having a model of its electronic structure.
+Mathematically, this boils down to diagonalising the Hamiltonian \(\mathcal{H}\), which desribes the system[^4]: \(\mathcal{H}\,|\psi\rangle = \varepsilon\,|\psi\rangle\).
+
+The structures we generate span \(400\text{\AA}\times 400\text{\AA}\), and contain roughly 65,000 atoms.
+We therefore use a very cheap tight-binding Hamiltonian to model the electrons in our samples[^5].
+We represent the Hamiltonian \(\mathcal{H}\) in the basis the carbon atoms' of \(2p_z\) orbitals with the matrix \(H\) whose elements are:
+
+$$
+H_{ij} = \begin{cases}
+-t_{ij} &\iff \text{carbons } i \text{ and } j \text{ share a covalent bond,}\\
+0\,&\text{ otherwise,}
+\end{cases}
+$$
+
+where \(t_{ij}\) is called a transfer integral, and depends on the distance separating atoms \(i\) and \(j\).
+
+Each carbon has three, or at most four neighbours.
+This implies that each row (or column) will have *at most* 4 nonzero elements.
+Our tight-binding Hamiltonian \(H\) is therefore a sparse matrix, meaning that it's populated by an overwhelming majority of null elements.
+Sparse matrices are nice to deal with because they allow us to save memory and compute when doing calculations with them: instead of expliciting storing and manipulating all \(N\times N\) elements they you would for a regular "dense" matrix[^6].
+
+However, this lightweight storage format does impose certain limitations on how we can calculate things with sparse matrices.
+We want to diagonalise \(H\).
+The most widespread approach is to use the QR algorithm, which works great for moderately sized dense matrices.
+We could use the QR algorithm on our huge sparse matrix, however the intermediate steps involved would destroy the sparsity of \(H\), and therefore become prohibitively expensive in terms of both time and memory footprint.
+Instead we resort to the Lanczos algorithm, which preserves the sparsity of \(H\).
+This comes at a price: whereas the QR algo is a "one-shot" method yielding all eigenvector/eigenvalue pairs at once, the Lanczos algorithm only returns a subset of the eigenpairs whose eigenvalue lies close to some user-specified target \(z\).
+
+Since we're mostly interested in electronic states close the [Fermi energy](https://en.wikipedia.org/wiki/Fermi_energy) \(\varepsilon_F\), we first need a method to estimate \(\varepsilon_F\) which is not too computationally expensive.
+This can be done by [LDLT decomposition](https://en.wikipedia.org/wiki/Cholesky_decomposition#LDL_decomposition) of \(H\) and by leveraging the information that [Gershgorin's circle theorem](https://en.wikipedia.org/wiki/Gershgorin_circle_theorem) (GCT) gives us about the way its eigenvalues (i.e., the energy levels of the amorphous graphene fragment described by \(H\)) are distributed on the real line.
+We can also use the GCT to get a rough estimate of the smallest and greatest eigenvalues of \(H\), and thus obtain its very high- and low-energy states with the Lanczos algorithm.
+
+I implemented this spectral-targeted sparse-matrix diagonalisation scheme in Julia. The code can be found in the GitHub repo linked below.
+
+{{< github repo="ngastellu/ArpackMAC" showThumbnail=false >}}
+
+# Modeling charge hopping from (almost) first principles
+
+Now that we have a model for the electrons in our amorphous graphene samples, we can actually simulate how electrons propagate through them, and estimate their electrical resistance.
+Measuring the electrical resistance \(\rho\) of amorphous graphenes at different temperatures \(T\) reveals that they obey Mott's law: \(\rho(T)\propto \text{exp}\left[-(T_0/T)^{1/3}\right]\).
+This suggests that electrons carry the electronic current through amorphous graphene by hopping through a network of localised states.
+This mechanism, known as **charge hopping** is enabled through the exchange of energy between the electrons and the atomic vibrations in the material. 
+
+Indeed, the first issue we run into has to do with the electronic states we obtained with our Lanczos-based method.
+Whereas charge hopping supposes that electrons move between localised states, the states we obtain tend to spread out across large regions of our sample, particularly those near \(\varepsilon_F\).
+This is due to the existence of a so-called "mobility edge" in disordered systems like amorphous graphene; orbitals in the central region of the spectrum will be delocalised, while states buried deep inside the valence and conduction bands will be localised.
+
+We are therefore faced with something of a contradiction: on the one hand, we know from experiment that charge hopping is the dominant mechanism by which electrons move through amorphous graphene, and charge hopping requires the existence of localised states; on the other hand our description of the electronic states which are supposed to take part in electronic transport are much too delocalised to be consistent with the charge hopping.
+This is discrepancy is not due to an incorrect Hamiltonian *per se*, but more likely arises from our neglect of electron-phonon coupling in our simulated samples.
+Indeed, the tight-binding description of electrons has been shown to be adequate for amorphous graphene[^7], however at room temperature the bond oscillations in the carbon network will interact with electrons that surround it and induce delocalised electronic states to become localised.
+It is these polaronic states that support charge hopping in amorphous graphene.
+
+Modeling this electron-phonon coupling can be quite expensive, especially when dealing with mesoscale structures like the ones we are working with.
+To capture this electronic localisation for cheap, we devised a way to carve localised states out from the delocalised states we obtained by diagonalising \(H\), for each structure.
+
+The recipe to obtain a handful of sensible, localised states \(\{|s_1\rangle, |s_2\rangle,\ldots\}\) from a given delocalised eigenstate of some structure's Hamiltonian \(H\) is as follows (see the figures below for an illustration):
+
+1. Find the positions of local maxima in the electronic density \(|\langle \textbf{r}|\psi\rangle|^2 = |\psi(\textbf{r})|^2\): \(\{\textbf{R}_1, \textbf{R}_2, \ldots, \textbf{R}_n\}\), this will determine the number \(n\) of localised states[^8];
+
+2. Use \(k\)-means clustering (weighted by the probabilities \(|\langle \varphi_j|\psi\rangle|^2\)) to assign each carbon \(j\) (corresponding to state \(|\varphi_j\rangle\) to the closest local max in \(|\psi(r)|^2\). This parititions the sheet into \(n\) disjoint regions \(\{\mathcal{C}_1,\ldots\mathcal{C}_n\}\), where \(\mathcal{C}_i\) is roughly centered around \(\textbf{R}_i\);
+
+3. Divide \(|\psi\rangle\) into \(n\) separate states \(\{|s_1\rangle,\ldots,|s_n\rangle\}\), each corresponding to a cluster obtained in the previous step. Each state \(|s_i\rangle\) inherits the weights of its generating state:
+
+$$
+\langle\varphi_j|s_i\rangle = \begin{cases}
+\langle\varphi_j|s_i\rangle &\iff \text{carbon atom } j\in\mathcal{C}_i\\
+0\,&\text{ otherwise,}
+\end{cases}
+$$
+
+4. Renormalise the localised to states to ensure \(\langle s_i|s_i\rangle = 1\) for all \(i\in\{1,\ldots, n\}\).
+
+Now that we have the states, we need some way to describe how electrons can move between them.
+We use a twist on the well-established Miller-Abrahams equation to quantify the hopping rate \(\omega_{ij}\) between sites \(|s_i\rangle\) and \(|s_j\rangle\), which accounts for their different localisation lengths \(a_i\) and \(a_j\):
+
+$$
+\omega_{ij} = \omega_0 \exp\left\{ f(|\mathbf{R}_i - \mathbf{R}_j|, a_i, a_j)  - \frac{|\varepsilon_i - \mu| + |\varepsilon_j - \mu| + |\varepsilon_i - \varepsilon_j|}{2k_{\text{B}}T} \right\} = \omega_{0} e^{-\xi_{ij}}\,,
+$$
+
+where \(\omega_0 = 10^{15}\,\)s\(^{-1}\) is the attempt-to-escape frequency, \(\mu\) is the electronic chemical potential in the amorphous graphene sample at hand, \(\mathbf{R}_i\) and \(\mathbf{R}_j\) denote the site positions, and \(f(|\mu_1 - \mu_2|, a_1, a_2)\) corresponds to the overlap between two Gaussians with means \(x_i\), and standard deviations \(a_i\):
+
+$$
+  f(|x_1 - x_2|, a_1, a_2) = \frac{a_1\,a_2}{2\pi\left(a_1^2 + a_2^2\right)}\,\exp\left[ -\frac{|x_1 - x_2|^2}{2\left(a_1^2 + a_2^2\right)} \right]\,.
+$$
+
+Finally, we have a complete enough description of the electrons in amorphous graphene (and of the way they can move around) that we can finally estimate the electrical resistance of our three ensembles.
+
+# Using percolation theory to estimate electrical resistance
+
+The exponent \(\xi_{ij}\) in the rate expression can be seen as a kind of "distance" between sites \(|s_i\rangle\) and \(|s_j\rangle\). With \(\omega_{ij}\sim e^{-\xi_{ij}}\), the greater this "distance", the lower the hopping rate between the sites.
+
+Each structure admits a critical distance \(\xi_c\) at which a cluster of sites obeying \(\xi_{ij}\le\xi_c\) percolates the sample by connecting its right edge to its left edge.
+The randomness inherent to the AMC fragments, as well as their finite size, will lead \(\xi_c\) to fluctuate from fragment to fragment.
+We use each ensemble's distribution of critical distances \(P(\xi)\) to estimate its resistance \(R\) as follows:
+
+$$
+R^{-1} = \frac{q_e^2\omega_0}{k_{\text{B}} T}\int\text{d}\xi e^{-\xi} P(\xi)\,,
+$$
+
+To find \(\xi_c\) for each structure, we use a binary search over its inter-site distances sorted in ascending order \(\xi^{(1)}\le\xi^{(2)}\le\ldots\), connecting all pairs of sites of \((i,j)\) such that \(\xi_{ij} \le \xi^{(k)}\), on given iteration step.
+We halt the process once we have constructed a percolating network of sites. 
+
+The code we used to carry out these percolation calculations can be found at the repo link below.
 
 {{< github repo="ngastellu/percolate_mac" showThumbnail=false >}}
 
+# Disorder and charge transport in amorphous graphene
+
+Now that we've covered all of the methods required to calculate the electrical resistance of amorphous graphenes with different degrees of disorder, what can we learn about the relation between disorder and charge transport in these systems?
+
+We plot the resistances of the three sets of amorphous graphenes (with disorder increasing from left to right) in figure **blah**.
+First off, we see that the more ordered ensembles (sAMC-300 and sAMC-q400) are significantly better conductors than the most disordered ensemble.
+It's also very nice to see that our calculations reproduce the 5 order of magnitude difference between AMC-300 and AMC-500 [observed experimentally](https://www.nature.com/articles/s41586-022-05617-w).
+
+
+{{< figure
+  src="transport_results_no_gate.png"
+  alt="Results of transportation when \(\mu = 0\)."
+  caption="***Figure blah*: Results of resistance calculations on amorphous graphenes.** ***(Left)*** Electrical resistance \(R\) of the three amorphous graphene ensembles. ***(Right)*** Crystallinity \(\chi\) of the electron hopping sites in a conduction network, plotted against the fraction of crystalline atoms \(\phi_c\) in the AMC samples of all three ensembles. Sites that are clustered high above the diagonal are localised on crystalline regions while those those clustered under the diagonal show preference for defects."
+>}}
+
+However, quite surprisingly we also notice that sAMC-q400 has a slightly lower resistance than sAMC-300, despite being more disordered.
+To understand why this is the case, we must take a closer look at the morphology of the regions that dominate conduction.
+Let's take a closer look at the structure of only those regions of AMC samples on which the electronic states that dominate charge transport are localised.
+To do so, we define the crystallinity \(\chi\) of a given VRH state \(|\psi\rangle\) as follows:
+$$
+\chi(|\psi\rangle) = \sum_{j\in\mathcal{C}} |\langle\varphi_j|\psi\rangle|^2\,,
+$$
+where \(\mathcal{C}\) corresponds to the set of crystalline atoms --- i.e. atoms belonging to a crystalline hexagon (previously referred to as 6-c).
+In words, \(\chi(|\psi\rangle)\) corresponds to the aggregated density of \(|\psi\rangle\) which lies on the crystalline regions of a given AMC sample.
+
+When plotting crystallinity \(\chi\) of each hopping site which belongs to percolating conduction network versus the crystallinity \(\phi_c\) of its underlying structure, we notice that \(\chi > \phi_c\) for the majority of conducting states, across all three ensembles.
+This suggests that a large portion electronic transport across a given sample is carried by the more amorphous regions of its carbon network.
+Thus, sAMC-q400, with its more extensive disordered regions offers a large arena for the charge carriers to do their thing than sAMC-300, in constrast to sAMC-300, which features broader crystalline domains.
+
+So amorphous regions dominate transport. However, we see that sAMC-500 -- the *most* amorphous ensemble -- displays the *highest* resistance, which seems counterintuitive.
+**This is where all of the subtlety of this problem lies:** despite sAMC-500 structures featuring large disordered regions over which the near-\(E_F\) electrons can hop around, the electronic states over such regions are tightly localized over a handful of atoms and thus weakly overlap with each other.
+This weak overlap corresponds to a neglibible value of the \(f(|\mathbf{R}_i - \mathbf{R}_j|, a_i, a_j)\) term in the expression for the hopping rates \(\omega_{ij}\) defined above, and ultimately leads to a large value of the resistance.
+Near-\(E_F\) charge transport in amorphous graphene is therefore governed by the balance of competing effects: **(1)** the concentration of the hopping states over defect-rich regions, and **(2)** the strongly localised character of the hopping states' wavefunction.
+
+{{< figure
+  src="transport_results_hi.png"
+  alt="Results of transportation when \(\mu \approx \epsilon_N - 4k_BT\)."
+  caption="***Figure blah*: Results of resistance calculations on strongly p-doped (or gated) amorphous graphenes.** ***(Left)*** Electrical resistance \(R\) of the three amorphous graphene ensembles. ***(Right)*** Crystallinity \(\chi\) of the electron hopping sites in a conduction network, plotted against the fraction of crystalline atoms \(\phi_c\) in the AMC samples of all three ensembles."
+>}}
+
+This picture changes when we run the same computation using the energy states at the top of the \(\pi^*\) band (i.e. conduction band) as our hopping basis.
+Physically, this could correspond to doping the graphene sheet with large concentrations of electron-donating impurities ("n-doping", in the parlance of semiconductor physics), like nitrogen atoms, or equivalently applying a strong positive gate voltage to the sheet.
+Mathematically, this translates to increasing the electronic chemical potential to some \(\mu\approx\epsilon_N - 4k_BT\), where \(\epsilon_N\) is the highest energy of the conduction band (i.e. the largest eigenvalue of \(H\)).
+
+In this strongly gated (or doped) regime, we recover a clear disorder-resistance monotonous relation: the more disordered the graphene ensemble, the greater its resistance (left panel of Fig. **blah**).
+Once again, this can be better understood by examining the morphology of the regions which dominate charge transport (right panel Fig. **blah**); the hopping states in the ordered sAMC-300 and sAMC-q400 are almost exclusively concentrated on crystalline regions.
+On the other hand, sAMC-500 does not contain large enough crystalline domains to support all of the electronic states within \(\sim k_B T\) of \(\varepsilon_N\); a significant portion of the current-carrying states lies on amorphous regions.
+Crystalline electronic states readily delocalise and thus overlap strongly with each other, this boosts electron hopping between them.
+On the other hand, electronic states lying on amorphous regions have tightly localised wavefunctions, and are not preferentially occupied in the strongly doped/gated regime: this inhibits charge transport.
+Putting everything together, we recover the monotonously increasing disorder-resistance relation observed on Figure **blah**.
+
+A similar trend, albeit slightly less pronounced can be observed when using the bottom of the \(\pi\) band (i.e. valence band) as our hopping basis.
+Physically, this corresponds to strongly doping amorphous graphene with electron-withdrawing impurities (e.g. boron atoms) or applying a strong negative gate voltage to the samples.
+Over all, this difference in electronic wavefunction morphology between states deep in the \(\pi\)/\(\pi^*\) bands and those close to the Fermi energy is entirely consistent with what we observed in amorphous graphene nanofragments, in [another project](https://arxiv.org/abs/2111.05837).
+
+The goal of this project was to better understand how the structure of a material at the atomic level could influence its transport properties over mescoscopic lengthscales.
+We greatly simplified this problem by (1) picking a compositionally simple, two-dimensional material, and (2) modeling its electronic structure with a single-band tight-binding hamiltonian (in chemical terms, we neglected any form of \(sp^3\) or \(sp\) hybridization).
+Despite such simplifications, tackling this question necessitated a savvy combination of numerical tools and techniques ranging from generative deep-learning to percolation theory.
+Our results also underscored the complex subtlety of this drastically simplified problem: charge transport is governed by a balance of disorder-induced localisation, and energy-dependent morpholgy of energy eigenstates.
+
+This project was the final, longest, and most difficult chapter of my PhD. Looking back on it, there are a few things I would have done differently (perhaps starting with a more comprehensive diagonalisation of \(H\)).
+An [analytic approach](https://en.wikipedia.org/wiki/Wigner_semicircle_distribution) to the problem could also be envisaged, combining known percolation results with the distribution of matrix elements \(H_{ij}\) (which can be inferred from each ensemble's bond length distributions).
+Despite all of these shortcomings with an odd mix of pride and melancholy.
+I'm proud of having made some progress on a difficult, using a creative combination of techniques, and I'm happy to have reached a natural end point.
+Yet I also kinda miss working on this problem, and even though some parts were hard and miserable, I was happy to contend with them on my own terms.
+Thank you for getting this far! Seek help. 
+
+For a more technical discussion of this problem, check out our [paper](https://pubs.acs.org/jpclcd/article/16/18/4522/3741642/Disentangling-Morphology-and-Conductance-in)!
+
+<!-- We plot the the resistances of our three different ensembles below. On the \(x\) axis, we vary the gate voltage applied to the amorphous graphenes. This has the effect of shifting their electronic chemical potential \(\mu\).
+The threshold between occupied and unoccupied states is determined by \(\mu\).
+In the ungated case, the lowest energy \(\pi^*\) states which lie directly above the \(E_F\) carry the current.
+Applying a very strong negative gate voltage lowers \(\mu\), forces the lowest energy states in the carbon sheet's \(\pi\) system to dominate conduction. Conversely, very strong positive gate voltage induces the conduction to be dominated by the highest-energy states in the \(\pi^*\) band.  -->
+
+
+
 [^1]: The amorphous graphene sheets are usually grown using a process known as [chemical vapour deposition](https://en.wikipedia.org/wiki/Chemical_vapor_deposition).
 
-[^2]: In reality, PixelCNN is not generating structures *per se*, but images of structures. The generation process is therefore not exactly atom-by-atom, but rather 'pixel-by-pixel', where each pixel can take either encode a carbon atom, or empty space.
+[^2]: By 'distant', I mean separated by more than a few [correlation lengths](https://physics.stackexchange.com/questions/671300/what-is-the-physical-meaning-of-correlation-length) of the material at hand.
 
-[^3]: In the crystalline limit of total order \(g(r)\) is simply a sum of weighted \(\delta\)-functions.
+[^3]: In the crystalline limit of total order \(g(r)\) is simply a sum of weighted \(\delta\)-functions, and thus does not converge to 1 in any real sense.
+
+[^4]: This is also referred to as "solving the time-independent Schrödinger equation".
+
+[^5]: We can afford to this because electron-electron correlations (requiring more complex/expensive Hamiltonians) are weak in amorphous graphene; our tight-binding approach captures most of the relevant physics.
+
+[^6]: In our case: \(N\approx 65,000\implies N\times N\approx 4.225\cdot 10^9\). Representing the elements as 64-bit floats would require 34GB of memory, just to *store* \(H\).
+
+[^7]: See [this paper](https://arxiv.org/pdf/2605.14349v1) for a beautiful illustration of the validity of a tight-binding description of electrons in amorphous graphene.
+
+[^8]: Despite the misleading notation, \(\psi(r)\) continuous function of position; it is only evaluated at the positions of the carbon atoms in the sheet.

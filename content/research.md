@@ -10,8 +10,8 @@ cascade:
 I am a postdoctoral fellow at McGill University working with [Kirk Bevan](https://www.physics.mcgill.ca/~bevankh/BevanGroup/index.html), and jointly appointed to [Hydro-Québec's Centre d’excellence en électrification des transports et en stockage d’énergie](https://www.hydroquebec.com/ce-electrification-transports-stockage-energie/batteries-a-electrolyte-solide.html) (CEETSE).
 My colleagues and I are developing a high-throughput computational pipeline for the discovery of novel solid-state electrolytes for lithium-ion batteries.
 We finetune and enhance different machine learning tools (e.g. [MACE](https://github.com/acesuit/mace),[MatterGen](https://github.com/microsoft/mattergen)) to accelerate our search for promising candidates among an astronomically vast chemical space.
-Our goal with this project is to identify new, stable, and synthesisable materials with all of the properties (e.g. high lithium mobility, wide electrochmical stability window, etc.) required for usage in commercial lithium ion batteries.
-Working with the experimental team at Hydro-Québec's CEETSE, we will then be available to directly verify the our computational findings.
+Our goal with this project is to identify new, stable, and synthesizable materials with all of the properties (e.g. high lithium mobility, wide electrochmical stability window, etc.) required for usage in commercial lithium ion batteries.
+Working with the experimental team at Hydro-Québec's CEETSE, we hope to directly verify the our computational findings.
 
 My doctoral research (mentored by [Lena Simine](https://www.siminegroup.ca/)) centered around the interplay between structural disorder and electronic transport in amorphous graphene, at the nano- and mesoscale.
 Making progress on this research question required tackling two long-standing problems in theoretical chemical physics.

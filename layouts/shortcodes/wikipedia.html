@@ -1,0 +1,125 @@
+{{- /*
+  Wikipedia article card.
+
+    {{< wikipedia "Graphene" >}}
+    {{< wikipedia article="https://fr.wikipedia.org/wiki/Graphène" >}}
+    {{< wikipedia article="Pierre Curie" image="Pierre_Curie_by_Dujardin_c1906.jpg" >}}
+
+  Params:
+    article / 0     article title, or a full wikipedia.org URL (lang taken from the host)
+    lang            wiki language code, default "en" (ignored when a full URL is given)
+    title           override the card heading
+    text            override the blurb (default: first sentence(s) of the article intro)
+    chars           max length of the blurb, default 240
+    image           override the illustration: a Commons/local file name, or a full image URL
+    width           requested thumbnail width in px, default 320
+    imagePosition   "right" (default) or "left"
+    showImage       set false to render a text-only card
+    license         "free" (default) or "any"; "free" skips fair-use lead images
+
+  All lookups happen at build time through the MediaWiki action API and are cached in
+  resources/; a failed lookup degrades to a plain link rather than breaking the build.
+*/ -}}
+
+{{- $article := or (.Get "article") (.Get 0) -}}
+{{- if not $article -}}
+  {{- errorf "wikipedia shortcode: missing article title (%s)" .Position -}}
+{{- end -}}
+
+{{- $lang := .Get "lang" | default "en" -}}
+{{- if hasPrefix (lower $article) "http" -}}
+  {{- $u := urls.Parse $article -}}
+  {{- $lang = index (split $u.Host ".") 0 -}}
+  {{- $article = replace $u.Path "/wiki/" "" -}}
+{{- end -}}
+
+{{- $width := int (.Get "width" | default 320) -}}
+{{- $chars := int (.Get "chars" | default 240) -}}
+{{- $showImage := .Get "showImage" | default true -}}
+{{- $license := .Get "license" | default "free" -}}
+{{- $slug := urlquery (replace $article " " "_") -}}
+{{- $ua := dict "headers" (dict "User-Agent" (printf "%s Hugo wikipedia shortcode" site.Title)) -}}
+
+{{- /* 1. The article itself: intro extract, Wikidata description, lead image, canonical URL. */ -}}
+{{- $api := printf "https://%s.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=extracts%%7Cpageimages%%7Cdescription%%7Cinfo&inprop=url&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=%d&pilicense=%s&titles=%s" $lang $width $license $slug -}}
+{{- $page := dict -}}
+{{- with try (resources.GetRemote $api $ua) -}}
+  {{- with .Err -}}
+    {{- warnf "wikipedia shortcode: %s" . -}}
+  {{- else with .Value -}}
+    {{- with (transform.Unmarshal .).query -}}
+      {{- with .pages -}}
+        {{- $page = index . 0 -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $page.missing -}}
+  {{- warnf "wikipedia shortcode: no %s article titled %q" $lang $article -}}
+  {{- $page = dict -}}
+{{- end -}}
+
+{{- $url := $page.fullurl | default (printf "https://%s.wikipedia.org/wiki/%s" $lang $slug) -}}
+{{- $heading := or (.Get "title") $page.title (replace $article "_" " ") -}}
+
+{{- /* Blurb: explicit override, else the first paragraph of the intro, else the short description. */ -}}
+{{- $blurb := .Get "text" -}}
+{{- if not $blurb -}}
+  {{- with $page.extract -}}
+    {{- $blurb = index (split . "\n") 0 -}}
+  {{- else -}}
+    {{- $blurb = $page.description -}}
+  {{- end -}}
+{{- end -}}
+{{- $blurb = $blurb | replaceRE `\s*\(\s*[;,]?\s*\)` "" | replaceRE `\s{2,}` " " | truncate $chars -}}
+
+{{- /* 2. The illustration: an override wins over the article's own lead image. */ -}}
+{{- $img := "" -}}
+{{- with $page.thumbnail -}}
+  {{- $img = .source -}}
+{{- end -}}
+{{- with $imageParam := .Get "image" -}}
+  {{- if hasPrefix (lower .) "http" -}}
+    {{- $img = . -}}
+  {{- else -}}
+    {{- $img = "" -}}
+    {{- $file := urlquery (replace (replaceRE "(?i)^file:" "" .) " " "_") -}}
+    {{- $fileAPI := printf "https://%s.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url&iiurlwidth=%d&titles=File:%s" $lang $width $file -}}
+    {{- with try (resources.GetRemote $fileAPI $ua) -}}
+      {{- with .Err -}}
+        {{- warnf "wikipedia shortcode: %s" . -}}
+      {{- else with .Value -}}
+        {{- with (transform.Unmarshal .).query -}}
+          {{- with (index .pages 0).imageinfo -}}
+            {{- $info := index . 0 -}}
+            {{- $img = $info.thumburl | default $info.url -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $img -}}
+      {{- warnf "wikipedia shortcode: no file %q on %s.wikipedia.org" $imageParam $lang -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $showImage -}}
+  {{- $img = "" -}}
+{{- end -}}
+
+<a class="wiki-card{{ if not $img }} wiki-card--textonly{{ end }}{{ if eq (.Get "imagePosition") "left" }} wiki-card--image-left{{ end }}"
+   href="{{ $url }}" target="_blank" rel="noopener noreferrer">
+  <div class="wiki-card__body">
+    <div class="wiki-card__source">
+      {{ partial "icon.html" "wikipedia-logo" }}<span>Wikipedia</span>
+    </div>
+    <div class="wiki-card__title">{{ $heading }}</div>
+    {{- with $blurb }}
+    <div class="wiki-card__blurb">{{ . }}</div>
+    {{- end }}
+  </div>
+  {{- with $img }}
+  <div class="wiki-card__media">
+    <img class="nozoom" src="{{ . }}" alt="{{ $heading }}" loading="lazy">
+  </div>
+  {{- end }}
+</a>
