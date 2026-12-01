@@ -11,6 +11,8 @@ cascade:
 
 {{< wikipedia "Impossible color" >}}
 
+
+
 # Some history and motivation
 
 Ever wonder if the colours that you see are the same colours that someone else sees?
@@ -28,6 +30,8 @@ In short, their theory states that the human eye contains three types of photore
 * the L cones which respond best to long-wavelength visible light, whose absorbance peaks at \(\lambda = 560\)nm (\(\sim\) red).
 
 # Some math, and even more history
+
+## Trichromacy: towards a mathematical theory of colour
 
 Our perception of colours is therefore the result of the combined activation of three types of receptors, which implies that any perceivable colour can expressed as vector in a three-dimensional *colour space*.
 The coordinates of a vector/colour in this space could then correspond to the response of each cone type.
@@ -49,14 +53,23 @@ Expressing colours as living in a vector space allows us to predict the results 
 The motivation for the mathematical modeling of colour is the unambiguous characterisation of a perceived colour, independent from the perceiver.
 In other words, even if a colour vector \(L,M,S\) might appear differently from person to person, all can agree on its definition, and the changes to this colour upon adding/subtracting other colours will remain consistent across all observers.
 
+## Measuring the primaries and the CIE colour-spaces
+
 This all good and nice, but in the mid-19th century the forms of the basis functions were not known, nor could they be measured.
-In the words of [The Dude](https://en.wikipedia.org/wiki/The_Big_Lebowski): this is a bummer: these functions are what allow for the mapping a colour (complex, subjective, can't be used for math) to a triplet of numbers (simple, objective, can be used for math).
+This was a bummer because these functions are what allow for the mapping a perceived colour (complex, subjective, can't be used for math) to a triplet of numbers (simple, objective, can be used for math).
 
+The first major attempt at approximating these primaries came in the 1920s, with colour-matching experiments conducted separately by William David Wright and John Guild.
+These experiments consisted in showing (human) participants a monochromatic test light of a given colour next to an adjustable mixture of three primary colours.
+The observers would then adjust the mixture of three colours until it matched the test light[^2].
+Repeating this experiment for many different colours and observers allowed for an empirical mapping of perceived colours to 3-vectors.
 
-In 1931, the International Commission on Illumination (abridged CIE, after its name in French: *Commission interntionale de l'éclairage*) published a series of mathematical models that built upon this theory, and which aimed to set an international standard for the description of colours.
-These models became widely known as the 1931 CIE colour space, and consist of different methods of actually
+In 1931, the International Commission on Illumination (abridged CIE, after its name in French: *Commission interntionale de l'éclairage*) combined the Wright and Guild's data and  published a series of mathematical models that built upon this theory
+The aim was to set an international standard for the description of colours.
+These models became widely known as the 1931 CIE colour space, ....
 
 
 
 
 [^1]: To be completely fair, the idea that most colours could be obtained by mixing only three pigments (usually red, blue, and yellow) was already widely understood by painters and craftsmen during Young, Maxwell, and Helmoltz's time. Their work started from this idea and gave it some quantitative heft; they constructed a whole mathematical structure around it, which was both descriptive and predictive.
+
+[^2]: This experiment relies on the fact that two different combinations of wavelengths can be perceived as having the same colour. 
