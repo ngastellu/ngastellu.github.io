@@ -23,7 +23,7 @@ The field has evolved quite a bit since then, with certified nerds like Newton a
 One of the major breakthroughs in this field came in the mid-19th century with **trichromatic theory**, developped most significantly by [Thomas Young](https://en.wikipedia.org/wiki/Thomas_Young_(scientist)) (a British polymath of [double-slit experiment](https://en.wikipedia.org/wiki/Double-slit_experiment) and [Rosetta Stone translation](https://en.wikipedia.org/wiki/Decipherment_of_ancient_Egyptian_scripts) fame), [Hermann Grassmann](https://en.wikipedia.org/wiki/Hermann_Grassmann) (German polymath), [James Clerk Maxwell](https://en.wikipedia.org/wiki/James_Clerk_Maxwell), and [Hermann von Helmholtz](https://en.wikipedia.org/wiki/Hermann_von_Helmholtz) (the latter two badasses need no introduction)[^1]. 
 In short, their theory states that the human eye contains three types of photoreceptors (also referred to as *cone cells*), each selectively absorbing different, but overlapping segments of the electromagnetic spectrum (see Fig. 1):
 
-* the S cones which respond best to short-wavelength visible light, whose absorbance peaks at \(\lambda = 420\)nm (\(\sim\) blue);
+* the S cones which respond best to short-wavelength visible light, whose absorbance peaks at \(\lambda_S = 420\)nm (\(\sim\) blue);
 
 * the M cones which respond best to medium-wavelength visible light, whose absorbance peaks at \(\lambda = 530\)nm (\(\sim\) green);
 
@@ -46,9 +46,16 @@ S &= \int_0^\infty J(\lambda)\bar{s}(\lambda)\,\text{d}\lambda\,.
 \end{aligned}
 $$
 
-The functions \(\bar{l}(\lambda), \bar{m}(\lambda), \bar{s}(\lambda)\) are known as *primaries*, and respective denoting the response functions of L, M, and S cones (plotted on Fig. 1).
+The functions \(\bar{l}(\lambda), \bar{m}(\lambda), \bar{s}(\lambda)\) are known as *primaries*, and respectively denoting the response functions of L, M, and S cones (plotted on Fig. 1).
 This is basically just a set of inner products that project \(J(\lambda)\) onto three axes spanned by basis functions \(\bar{l}, \bar{m}\) and \(\bar{s}\).
 Expressing colours as living in a vector space allows us to predict the results of the additive mixing of two coloured light sources, or the subtractive mixing of two pigments.
+
+{{< figure
+  src="cone_sensitivities_corneal.png"
+  alt="Plot of corneal fundamentals (2 deg vision)"
+  caption="**Figure 1:** Spectral sensitivity of the human eye; the primaries \(\bar{l}\), \(\bar{m}\), and \(\bar{s}\) can be interpreted as the respective aggregate response function of all L, M, and S cones in the center[^2] of the cornea. The analytic expressions of the primaries were taken from obtained from a 2023 [paper](https://onlinelibrary.wiley.com/doi/full/10.1002/col.22879) by Stockman and Rider."
+  class="ma0 w-1"
+>}}
 
 The motivation for the mathematical modeling of colour is the unambiguous characterisation of a perceived colour, independent from the perceiver.
 In other words, even if a colour vector \(L,M,S\) might appear differently from person to person, all can agree on its definition, and the changes to this colour upon adding/subtracting other colours will remain consistent across all observers.
@@ -60,7 +67,7 @@ This was a bummer because these functions are what allow for the mapping a perce
 
 The first major attempt at approximating these primaries came in the 1920s, with colour-matching experiments conducted separately by William David Wright and John Guild.
 These experiments consisted in showing (human) participants a monochromatic test light of a given colour next to an adjustable mixture of three primary colours.
-The observers would then adjust the mixture of three colours until it matched the test light[^2].
+The observers would then adjust the mixture of three colours until it matched the test light[^3].
 Repeating this experiment for many different colours and observers allowed for an empirical mapping of perceived colours to 3-vectors.
 
 In 1931, the International Commission on Illumination (abridged CIE, after its name in French: *Commission interntionale de l'éclairage*) combined the Wright and Guild's data and  published a series of mathematical models that built upon this theory
