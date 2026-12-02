@@ -31,6 +31,18 @@ import numpy as np
 # Peak wavelengths (nm), as quoted in the article text.
 PEAKS = {"S": 420.0, "M": 530.0, "L": 560.0}
 
+# Default colour of curves
+CLRS = ['#0909c6', '#09c609', '#c60909']
+
+# Default colour of peak labels
+LBL_CLRS = ['#6b6bdc', '#6bdc6b', '#dc6b6b']
+
+# y-axis limits
+YLIM = (-0.07, 1.12)
+
+# Top of the visible-spectrum strip, which spans YLIM[0] to here; the dashed peak markers start here
+SPECTRUM_TOP = -0.02
+
 HERE = Path(__file__).parent
 SS_URL = "http://www.cvrl.org/database/data/cones/linss2_10e_1.csv"
 SS_CACHE = HERE / "linss2_10e_1.csv"
@@ -42,8 +54,8 @@ PEAK_OPTICAL_DENSITY = {"S": 0.40, "M": 0.50, "L": 0.50}
 
 plt.rcParams.update({
     "text.usetex": True,
-    "font.family": "serif",
-    "font.size": 13,
+    # "font.family": "serif",
+    "font.size": 15,
 })
 
 
@@ -176,6 +188,8 @@ source.add_argument("--fourier", action="store_true",
 source.add_argument("--corneal", action="store_true",
                     help="plot the 2-degree corneal cone fundamentals built from the "
                          "Stockman & Rider (2023) Fourier polynomial fits")
+parser.add_argument("--thick-curves-lambda-max", action="store_true",
+                    help="the plotted curves take on the colour of their peak, and are thickened for greater visibility")
 args = parser.parse_args()
 
 if args.stockman_sharpe:
@@ -194,31 +208,46 @@ else:
 fig, ax = plt.subplots(figsize=(8, 4.8))
 
 # Thin dark outline so bright yellow-green curves stay legible on a white background
-outline = [pe.Stroke(linewidth=4, foreground="0.25"), pe.Normal()]
+if args.thick_curves_lambda_max:
+    outline = [pe.Stroke(linewidth=4, foreground="0.25"), pe.Normal()]
 
-for cone, curve in curves.items():
+for k, (cone, curve) in enumerate(curves.items()):
+    print(f'\nCone = {cone}')
     peak = wl[np.argmax(curve)]
-    colour = wavelength_to_rgb(peak)
-    label = rf"${cone}$ cones, $\lambda_{{\max}} = {peak:.0f}\,\mathrm{{nm}}$"
-    ax.plot(wl, curve, color=colour, lw=2.5,
-            path_effects=outline, label=label)
+    if args.corneal:
+        label = rf"$\bar{{{cone.lower()}}}(\lambda)$"
+    else:
+        label = rf"${cone}$ cones, $\lambda_{{\max}} = {peak:.0f}\,\mathrm{{nm}}$"
+    if args.thick_curves_lambda_max:
+        colour = wavelength_to_rgb(peak)
+        label_colour = 'gray'
+        ax.plot(wl, curve, color=colour, lw=2.5,
+                path_effects=outline, label=label)
+    else:
+        colour = CLRS[k]
+        label_colour = LBL_CLRS[k]
+        ax.plot(wl, curve, color=colour, lw=2, label=label)
+    ax.vlines(peak, SPECTRUM_TOP, np.max(curve), colors=label_colour, linestyles='--', lw=0.8)
     # Direct label just above each peak
-    ax.annotate(rf"${cone}$", xy=(peak, 1.0), xytext=(0, 6),
-                textcoords="offset points", ha="center", va="bottom")
+    # ax.annotate(rf"${cone}$", xy=(peak, 1.0), xytext=(0, 6),
+    #             textcoords="offset points", ha="center", va="bottom")
+    ax.annotate(rf"$\lambda_{{{cone}}}$", xy=(peak, 1.0), xytext=(-6, 6),
+                textcoords="offset points", ha="center", va="bottom", color=label_colour)
+    
 
 # Visible-spectrum strip along the bottom of the axes
 spectrum = np.array([[wavelength_to_rgb(w) for w in wl]])
-ax.imshow(spectrum, extent=(wl[0], wl[-1], -0.07, -0.02), aspect="auto")
+ax.imshow(spectrum, extent=(wl[0], wl[-1], YLIM[0], SPECTRUM_TOP), aspect="auto")
 
 ax.set_xlim(wl[0], wl[-1])
-ax.set_ylim(-0.07, 1.12)
-ax.set_xlabel(r"Wavelength $\lambda$ (nm)")
-ax.set_ylabel(r"Normalized sensitivity $\bar{s}(\lambda)$")
+ax.set_ylim(*YLIM)
+ax.set_xlabel(r"Wavelength $\lambda$ [nm]")
+ax.set_ylabel(r"Normalized sensitivity")
 ax.set_yticks(np.arange(0, 1.01, 0.2))
 ax.grid(alpha=0.25, lw=0.6)
 for side in ("top", "right"):
     ax.spines[side].set_visible(False)
-ax.legend(frameon=False, loc="upper right", fontsize=11)
+ax.legend(frameon=False, loc="upper right", fontsize=15)
 
 fig.tight_layout()
 fig.savefig(out, dpi=200, facecolor="white")
