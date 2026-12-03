@@ -11,7 +11,7 @@ cascade:
 
 {{< wikipedia "Impossible color" >}}
 
-
+**Quick note:** I provide a lot of context before I start actually discussing impossible colours. [Click here](#impossible-colours-impossible) to skip the starter and get right to the main dish.
 
 # Some history and motivation
 
@@ -79,7 +79,10 @@ Repeating this experiment for many different colours and observers allowed for a
 
 In 1931, the International Commission on Illumination (abridged CIE, after its name in French: *Commission interntionale de l'éclairage*) combined the Wright and Guild's data and  published a series of mathematical models that built upon this theory
 The aim was to set an international standard for the description of colours.
-These models became widely known as the 1931 CIE colour space, ....
+These models became widely known as the 1931 CIE colour space,
+
+
+# Impossible colours {#impossible}
 
 
 
