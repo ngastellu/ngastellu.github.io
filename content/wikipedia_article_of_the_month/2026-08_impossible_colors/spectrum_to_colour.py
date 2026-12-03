@@ -200,7 +200,7 @@ def main():
             xyB=(-0.17, 0.5), coordsB=ax.transAxes,  # stop short of the tick labels
             arrowstyle="-|>", mutation_scale=14, color="0.3", lw=1))
 
-    fig.savefig(args.output, dpi=200, facecolor="white", bbox_inches="tight")
+    fig.savefig(args.output, dpi=300, facecolor="white", bbox_inches="tight")
 
     print("Cone excitations: " + ", ".join(f"{c} = {excitations[c]:.2f}" for c in "LMS"))
     if not in_gamut:
