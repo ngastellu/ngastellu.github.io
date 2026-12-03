@@ -1,6 +1,6 @@
 ---
 title: "Disco Demolition Night"
-date: 2026-07-29
+date: 2026-10-28
 cascade: 
     showDate: true
     showHero: true

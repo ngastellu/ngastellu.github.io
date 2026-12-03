@@ -23,11 +23,11 @@ The field has evolved quite a bit since then, with certified nerds like Newton a
 One of the major breakthroughs in this field came in the mid-19th century with **trichromatic theory**, developped most significantly by [Thomas Young](https://en.wikipedia.org/wiki/Thomas_Young_(scientist)) (a British polymath of [double-slit experiment](https://en.wikipedia.org/wiki/Double-slit_experiment) and [Rosetta Stone translation](https://en.wikipedia.org/wiki/Decipherment_of_ancient_Egyptian_scripts) fame), [Hermann Grassmann](https://en.wikipedia.org/wiki/Hermann_Grassmann) (German polymath), [James Clerk Maxwell](https://en.wikipedia.org/wiki/James_Clerk_Maxwell), and [Hermann von Helmholtz](https://en.wikipedia.org/wiki/Hermann_von_Helmholtz) (the latter two badasses need no introduction)[^1]. 
 In short, their theory states that the human eye contains three types of photoreceptors (also referred to as *cone cells*), each selectively absorbing different, but overlapping segments of the electromagnetic spectrum (see Fig. 1):
 
-* the S cones which respond best to short-wavelength visible light, whose absorbance peaks at \(\lambda_S = 416.9\)nm (\(\sim\) blue);
+* the S cones which respond best to **short**-wavelength visible light, whose absorbance peaks at \(\lambda_S = 416.9\)nm {{< swatch color="#7200f4" shape="circle" >}};
 
-* the M cones which respond best to medium-wavelength visible light, whose absorbance peaks at \(\lambda_M = 529.8\)nm (\(\sim\) green);
+* the M cones which respond best to **medium**-wavelength visible light, whose absorbance peaks at \(\lambda_M = 529.8\)nm {{< swatch color="#5dff00" shape="circle" >}};
 
-* the L cones which respond best to long-wavelength visible light, whose absorbance peaks at \(\lambda_L = 551.9\)nm (\(\sim\) red).
+* the L cones which respond best to (slightly) **longer**-wavelength visible light, whose absorbance peaks at \(\lambda_L = 551.9\)nm {{< swatch color="#a9ff00" shape="circle" >}}.
 
 # Some math, and even more history
 
