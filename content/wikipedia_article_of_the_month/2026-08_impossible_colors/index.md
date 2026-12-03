@@ -1,6 +1,6 @@
 ---
 title: "Impossible colour"
-date: 2026-08-29
+date: 2026-11-29
 cascade: 
     showHero: true
     showDate: True
@@ -51,9 +51,9 @@ This is basically just a set of inner products that project \(J(\lambda)\) onto 
 Expressing colours as living in a vector space allows us to predict the results of the additive mixing of two coloured light sources, or the subtractive mixing of two pigments.
 
 {{< figure
-  src="cone_sensitivities_corneal.png"
-  alt="Plot of corneal fundamentals (2 deg vision)"
-  caption="**Figure 1:** Spectral sensitivity of the human eye; the primaries \(\bar{l}\), \(\bar{m}\), and \(\bar{s}\) can be interpreted as the respective aggregate response function of all L, M, and S cones in the center[^2] of the cornea. The analytic expressions of the primaries were taken from obtained from a 2023 [paper](https://onlinelibrary.wiley.com/doi/full/10.1002/col.22879) by Stockman and Rider."
+  src="spectrum_to_colour.png"
+  alt="Schematic "
+  caption="**Figure 2:** Mapping a perceived colour \(J(\lambda)\) to a triplet of real numbers \((L,M,S)\). The spectral signature \(J(\lambda)\) corresponds to the amount of light of each wavelength \(\lambda\) entering the observer's eye; the \((L,M,S)\) vector is an objective representation of the colour perceived by the observer that can be then used to communicate this colour to another."
   class="ma0 w-1"
 >}}
 
@@ -79,4 +79,4 @@ These models became widely known as the 1931 CIE colour space, ....
 
 [^1]: To be completely fair, the idea that most colours could be obtained by mixing only three pigments (usually red, blue, and yellow) was already widely understood by painters and craftsmen during Young, Maxwell, and Helmoltz's time. Their work started from this idea and gave it some quantitative heft; they constructed a whole mathematical structure around it, which was both descriptive and predictive.
 
-[^2]: This experiment relies on the fact that two different combinations of wavelengths can be perceived as having the same colour. 
+[^3]: This experiment relies on the fact that two different combinations of wavelengths can be perceived as having the same colour. 

@@ -177,79 +177,84 @@ def corneal_curves():
     return wl, corneal_cone_fundamentals(wl)
 
 
-parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-source = parser.add_mutually_exclusive_group()
-source.add_argument("--stockman-sharpe", action="store_true",
-                    help="plot the Stockman & Sharpe (2000) cone fundamentals "
-                         "instead of the photopigment template")
-source.add_argument("--fourier", action="store_true",
-                    help="plot the Stockman & Rider (2023) Fourier polynomial fits "
-                         "to the photopigment absorbance spectra")
-source.add_argument("--corneal", action="store_true",
-                    help="plot the 2-degree corneal cone fundamentals built from the "
-                         "Stockman & Rider (2023) Fourier polynomial fits")
-parser.add_argument("--thick-curves-lambda-max", action="store_true",
-                    help="the plotted curves take on the colour of their peak, and are thickened for greater visibility")
-args = parser.parse_args()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--stockman-sharpe", action="store_true",
+                        help="plot the Stockman & Sharpe (2000) cone fundamentals "
+                             "instead of the photopigment template")
+    source.add_argument("--fourier", action="store_true",
+                        help="plot the Stockman & Rider (2023) Fourier polynomial fits "
+                             "to the photopigment absorbance spectra")
+    source.add_argument("--corneal", action="store_true",
+                        help="plot the 2-degree corneal cone fundamentals built from the "
+                             "Stockman & Rider (2023) Fourier polynomial fits")
+    parser.add_argument("--thick-curves-lambda-max", action="store_true",
+                        help="the plotted curves take on the colour of their peak, and are thickened for greater visibility")
+    args = parser.parse_args()
 
-if args.stockman_sharpe:
-    wl, curves = stockman_sharpe_curves()
-    out = HERE / "cone_sensitivities_stockman_sharpe.png"
-elif args.fourier:
-    wl, curves = fourier_curves()
-    out = HERE / "cone_sensitivities_fourier.png"
-elif args.corneal:
-    wl, curves = corneal_curves()
-    out = HERE / "cone_sensitivities_corneal.png"
-else:
-    wl, curves = template_curves()
-    out = HERE / "cone_sensitivities.png"
-
-fig, ax = plt.subplots(figsize=(8, 4.8))
-
-# Thin dark outline so bright yellow-green curves stay legible on a white background
-if args.thick_curves_lambda_max:
-    outline = [pe.Stroke(linewidth=4, foreground="0.25"), pe.Normal()]
-
-for k, (cone, curve) in enumerate(curves.items()):
-    print(f'\nCone = {cone}')
-    peak = wl[np.argmax(curve)]
-    if args.corneal:
-        label = rf"$\bar{{{cone.lower()}}}(\lambda)$"
+    if args.stockman_sharpe:
+        wl, curves = stockman_sharpe_curves()
+        out = HERE / "cone_sensitivities_stockman_sharpe.png"
+    elif args.fourier:
+        wl, curves = fourier_curves()
+        out = HERE / "cone_sensitivities_fourier.png"
+    elif args.corneal:
+        wl, curves = corneal_curves()
+        out = HERE / "cone_sensitivities_corneal.png"
     else:
-        label = rf"${cone}$ cones, $\lambda_{{\max}} = {peak:.0f}\,\mathrm{{nm}}$"
+        wl, curves = template_curves()
+        out = HERE / "cone_sensitivities.png"
+
+    fig, ax = plt.subplots(figsize=(8, 4.8))
+
+    # Thin dark outline so bright yellow-green curves stay legible on a white background
     if args.thick_curves_lambda_max:
-        colour = wavelength_to_rgb(peak)
-        label_colour = 'gray'
-        ax.plot(wl, curve, color=colour, lw=2.5,
-                path_effects=outline, label=label)
-    else:
-        colour = CLRS[k]
-        label_colour = LBL_CLRS[k]
-        ax.plot(wl, curve, color=colour, lw=2, label=label)
-    ax.vlines(peak, SPECTRUM_TOP, np.max(curve), colors=label_colour, linestyles='--', lw=0.8)
-    # Direct label just above each peak
-    # ax.annotate(rf"${cone}$", xy=(peak, 1.0), xytext=(0, 6),
-    #             textcoords="offset points", ha="center", va="bottom")
-    ax.annotate(rf"$\lambda_{{{cone}}}$", xy=(peak, 1.0), xytext=(-6, 6),
-                textcoords="offset points", ha="center", va="bottom", color=label_colour)
-    
+        outline = [pe.Stroke(linewidth=4, foreground="0.25"), pe.Normal()]
 
-# Visible-spectrum strip along the bottom of the axes
-spectrum = np.array([[wavelength_to_rgb(w) for w in wl]])
-ax.imshow(spectrum, extent=(wl[0], wl[-1], YLIM[0], SPECTRUM_TOP), aspect="auto")
+    for k, (cone, curve) in enumerate(curves.items()):
+        print(f'\nCone = {cone}')
+        peak = wl[np.argmax(curve)]
+        if args.corneal:
+            label = rf"$\bar{{{cone.lower()}}}(\lambda)$"
+        else:
+            label = rf"${cone}$ cones, $\lambda_{{\max}} = {peak:.0f}\,\mathrm{{nm}}$"
+        if args.thick_curves_lambda_max:
+            colour = wavelength_to_rgb(peak)
+            label_colour = 'gray'
+            ax.plot(wl, curve, color=colour, lw=2.5,
+                    path_effects=outline, label=label)
+        else:
+            colour = CLRS[k]
+            label_colour = LBL_CLRS[k]
+            ax.plot(wl, curve, color=colour, lw=2, label=label)
+        ax.vlines(peak, SPECTRUM_TOP, np.max(curve), colors=label_colour, linestyles='--', lw=0.8)
+        # Direct label just above each peak
+        # ax.annotate(rf"${cone}$", xy=(peak, 1.0), xytext=(0, 6),
+        #             textcoords="offset points", ha="center", va="bottom")
+        ax.annotate(rf"$\lambda_{{{cone}}}$", xy=(peak, 1.0), xytext=(-6, 6),
+                    textcoords="offset points", ha="center", va="bottom", color=label_colour)
 
-ax.set_xlim(wl[0], wl[-1])
-ax.set_ylim(*YLIM)
-ax.set_xlabel(r"Wavelength $\lambda$ [nm]")
-ax.set_ylabel(r"Normalized sensitivity")
-ax.set_yticks(np.arange(0, 1.01, 0.2))
-ax.grid(alpha=0.25, lw=0.6)
-for side in ("top", "right"):
-    ax.spines[side].set_visible(False)
-ax.legend(frameon=False, loc="upper right", fontsize=15)
 
-fig.tight_layout()
-fig.savefig(out, dpi=200, facecolor="white")
-plt.show()
-print(f"Saved {out}")
+    # Visible-spectrum strip along the bottom of the axes
+    spectrum = np.array([[wavelength_to_rgb(w) for w in wl]])
+    ax.imshow(spectrum, extent=(wl[0], wl[-1], YLIM[0], SPECTRUM_TOP), aspect="auto")
+
+    ax.set_xlim(wl[0], wl[-1])
+    ax.set_ylim(*YLIM)
+    ax.set_xlabel(r"Wavelength $\lambda$ [nm]")
+    ax.set_ylabel(r"Normalized sensitivity")
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
+    # ax.grid(alpha=0.25, lw=0.6)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.legend(frameon=False, loc="upper right", fontsize=15)
+
+    fig.tight_layout()
+    fig.savefig(out, dpi=300, facecolor="white")
+    plt.show()
+    print(f"Saved {out}")
+
+
+if __name__ == "__main__":
+    main()
