@@ -1,0 +1,23 @@
+{{- /*
+  Inline colour swatch.
+
+    {{< swatch "#7f00ff" >}}
+    {{< swatch color="#7f00ff" shape="square" size="1.2em" >}}
+
+  Params:
+    color / 0   any CSS colour (hex, rgb(), named), required
+    shape       "circle" (default) or "square"
+    size        CSS length for width and height, default "0.9em" (scales with the text)
+    title       hover tooltip and accessible label, default the colour value
+*/ -}}
+
+{{- $color := or (.Get "color") (.Get 0) -}}
+{{- if not $color -}}
+  {{- errorf "swatch shortcode: missing colour (%s)" .Position -}}
+{{- end -}}
+{{- $shape := .Get "shape" | default "circle" -}}
+{{- $size := .Get "size" | default "0.9em" -}}
+{{- $title := .Get "title" | default $color -}}
+
+<span class="swatch swatch--{{ $shape }}" role="img" aria-label="{{ $title }}" title="{{ $title }}" style="{{ printf "background-color: %s; width: %s; height: %s;" $color $size $size | safeCSS }}"></span>
+{{- /* no trailing newline so the swatch sits flush against following text */ -}}
