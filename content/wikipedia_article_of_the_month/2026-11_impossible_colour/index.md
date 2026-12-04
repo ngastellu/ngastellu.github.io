@@ -11,7 +11,7 @@ cascade:
 
 {{< wikipedia "Impossible color" >}}
 
-**Quick note:** I provide a lot of context before I start actually discussing impossible colours. [Click here](#impossible-colours-impossible) to skip the starter and get right to the main dish.
+**Quick note:** I provide a lot of context before I start actually discussing impossible colours. [Click here](#impossible) to skip the starter and get right to the main dish.
 
 # Some history and motivation
 
